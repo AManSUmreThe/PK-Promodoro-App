@@ -112,6 +112,17 @@ Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
 - Code signing / notarization — planned, not yet implemented
 - Tag v0.1.0 — done and pushed to origin
 
+### v0.2 — Productivity (In Progress)
+- Task label input per focus session (FR-10) — input field on timer screen, cleared after session logs
+- Session log storage (FR-11) — `loadSessionLog`, `saveSessionLogEntry` in `src/lib/storage/index.ts`
+  - SessionLogEntry: id, sessionType, label, durationSeconds, completedSeconds, startedAt, endedAt, date
+  - Stored as JSON array under `promodoro-sessions` key in OS app-data dir
+- Daily stats computation (FR-12) — `computeDailyStats`, `computeStreak` in storage layer
+- Daily goal setting (FR-13) — `dailyGoal` in AppSettings (default 4), configurable in settings screen
+- Stats screen — today's stats (focus sessions, minutes, total, goal progress, streak) + recent 7-day history
+- Engine: `startedAt` tracked in TimerState, `CompletedSession` emitted on sessionComplete event
+- `npm run build`, `npm test` (18/18), `npm run lint`, `tsc --noEmit` all pass
+
 ## Key Decisions (D1–D6)
 - D1: Sleep mid-session → keep counting wall-clock time; notify on wake if ended
 - D2: Quit mid-session → restore if still within end time, else discard

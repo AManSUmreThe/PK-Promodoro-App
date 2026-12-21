@@ -17,11 +17,21 @@ export interface TimerState {
   remainingTime: number;       // seconds remaining
   endsAt: number | null;       // wall-clock timestamp when session ends
   pausedAt: number | null;     // wall-clock timestamp when paused
+  startedAt: number | null;    // wall-clock timestamp when session started
+}
+
+export interface CompletedSession {
+  type: SessionType;
+  durationSeconds: number;     // planned duration
+  completedSeconds: number;    // actual time spent
+  startedAt: number;           // wall-clock start timestamp
+  endedAt: number;             // wall-clock end timestamp
 }
 
 export interface TimerEvent {
   type: 'tick' | 'sessionComplete' | 'stateChange';
   state: TimerState;
+  session?: CompletedSession;  // populated on sessionComplete
 }
 
 export type TimerListener = (event: TimerEvent) => void;

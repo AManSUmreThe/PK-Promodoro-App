@@ -1,4 +1,5 @@
 import type {
+  CompletedSession,
   SessionType,
   TimerConfig,
   TimerState,
@@ -53,8 +54,8 @@ export class TimerEngine {
     return () => this.listeners.delete(listener);
   }
 
-  private emit(type: TimerEvent['type']): void {
-    const event: TimerEvent = { type, state: this.getState() };
+  private emit(type: TimerEvent['type'], session?: CompletedSession): void {
+    const event: TimerEvent = { type, state: this.getState(), session };
     this.listeners.forEach((l) => l(event));
   }
 
@@ -148,6 +149,7 @@ export class TimerEngine {
       remainingTime: 0,
       endsAt: null,
       pausedAt: null,
+      startedAt: null,
     };
   }
 
@@ -166,6 +168,7 @@ export class TimerEngine {
     this.state.sessionType = sessionType;
     this.state.remainingTime = durationSeconds;
     this.state.endsAt = now + durationSeconds * 1000;
+    this.state.startedAt = now;
     this.state.pausedAt = null;
     this.emit('stateChange');
   }
@@ -218,25 +221,36 @@ export class TimerEngine {
     if (this.state.status !== 'running') return;
     if (this.state.endsAt === null || now < this.state.endsAt) return;
 
+    const completedType = this.state.sessionType!;
+    const startedAt = this.state.startedAt!;
+    const durationSeconds = this.sessionDuration(completedType);
+    const completedSeconds = Math.max(0, Math.min(durationSeconds, (now - startedAt) / 1000));
+
     // Session complete
     this.state.status = 'idle';
     this.state.remainingTime = 0;
     this.state.endsAt = null;
+    this.state.startedAt = null;
 
     // Update cycle counters
-    if (this.state.sessionType === 'focus') {
+    if (completedType === 'focus') {
       this.state.sessionsCompleted += 1;
       // sessionIndex stays as-is; it was set by beginSession
-    } else if (this.state.sessionType === 'longBreak') {
+    } else if (completedType === 'longBreak') {
       this.state.sessionIndex = 0;
       // focusSessionsStarted was already reset when longBreak began
     }
 
-    const completedType = this.state.sessionType;
     this.lastCompletedType = completedType;
     this.state.sessionType = null;
 
-    this.emit('sessionComplete');
+    this.emit('sessionComplete', {
+      type: completedType,
+      durationSeconds,
+      completedSeconds,
+      startedAt,
+      endedAt: now,
+    });
 
     // Auto-start next session if enabled
     if (this.config.autoStart) {

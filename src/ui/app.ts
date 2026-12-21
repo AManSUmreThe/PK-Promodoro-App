@@ -2,6 +2,10 @@ import { TimerEngine } from '../lib/timer/engine';
 import {
   loadSettings,
   saveSettings,
+  saveSessionLogEntry,
+  loadSessionLog,
+  computeDailyStats,
+  computeStreak,
   DEFAULT_SETTINGS,
 } from '../lib/storage';
 import { listen } from '@tauri-apps/api/event';
@@ -47,9 +51,32 @@ const screenTimer = document.getElementById('screen-timer') as HTMLElement;
 const screenSettings = document.getElementById(
   'screen-settings'
 ) as HTMLElement;
+const screenStats = document.getElementById('screen-stats') as HTMLElement;
 
 const timeDisplay = document.getElementById('time-display') as HTMLElement;
 const stateLabel = document.getElementById('state-label') as HTMLElement;
+const sessionLabelWrap = document.getElementById(
+  'session-label-wrap'
+) as HTMLElement;
+const inputSessionLabel = document.getElementById(
+  'input-session-label'
+) as HTMLInputElement;
+
+// Stats display elements
+const statFocusSessions = document.getElementById(
+  'stat-focus-sessions'
+) as HTMLElement;
+const statFocusMinutes = document.getElementById(
+  'stat-focus-minutes'
+) as HTMLElement;
+const statTotalSessions = document.getElementById(
+  'stat-total-sessions'
+) as HTMLElement;
+const statDailyGoal = document.getElementById(
+  'stat-daily-goal'
+) as HTMLElement;
+const statStreak = document.getElementById('stat-streak') as HTMLElement;
+const historyList = document.getElementById('history-list') as HTMLElement;
 const progressFill = document.getElementById(
   'progress-fill'
 ) as unknown as SVGElement;
@@ -59,8 +86,12 @@ const btnStartPause = document.getElementById(
 const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
 const btnSkip = document.getElementById('btn-skip') as HTMLButtonElement;
 const btnSettings = document.getElementById('btn-settings') as HTMLButtonElement;
+const btnStats = document.getElementById('btn-stats') as HTMLButtonElement;
 const btnBackToTimer = document.getElementById(
   'btn-back-to-timer'
+) as HTMLButtonElement;
+const btnBackToTimerFromStats = document.getElementById(
+  'btn-back-to-timer-from-stats'
 ) as HTMLButtonElement;
 const btnSaveSettings = document.getElementById(
   'btn-save-settings'
@@ -95,6 +126,9 @@ const inputTheme = document.getElementById('input-theme') as HTMLSelectElement;
 const inputCloseToTray = document.getElementById(
   'input-close-to-tray'
 ) as HTMLInputElement;
+const inputDailyGoal = document.getElementById(
+  'input-daily-goal'
+) as HTMLInputElement;
 
 // ---------- Pokemon pixel UI elements ----------
 const companionSprite = document.getElementById(
@@ -128,6 +162,7 @@ const engine = new TimerEngine();
 const ballEl = document.getElementById('ball') as HTMLElement;
 const updateCompanion = createCompanion(ballEl);
 let lastSecond = -1;
+let currentSessionLabel = '';
 
 let settings: AppSettings = { ...DEFAULT_SETTINGS };
 
@@ -217,6 +252,13 @@ function render(state: TimerState): void {
   stateLabel.textContent = label;
   stateLabel.setAttribute('aria-live', 'polite');
 
+  // Show task label input only during focus sessions (v0.2)
+  if (state.sessionType === 'focus' && state.status === 'running') {
+    sessionLabelWrap.style.display = 'block';
+  } else {
+    sessionLabelWrap.style.display = 'none';
+  }
+
   timerCardClasses(state);
 
   // Session indicator: text (normal themes) or capture orbs (pixel themes)
@@ -303,6 +345,62 @@ function render(state: TimerState): void {
     : 'Pomodoro Desktop';
 }
 
+/**
+ * Render the stats screen with today's stats, streak, and recent history (v0.2).
+ */
+async function renderStats(): Promise<void> {
+  const entries = await loadSessionLog();
+  const today = new Date().toISOString().split('T')[0];
+  const daily = computeDailyStats(entries, today);
+  const streak = computeStreak(entries, today);
+
+  statFocusSessions.textContent = String(daily.focusSessions);
+  statFocusMinutes.textContent = String(daily.focusMinutes);
+  statTotalSessions.textContent = String(daily.totalSessions);
+  statDailyGoal.textContent = `${daily.focusSessions}/${settings.dailyGoal}`;
+  statStreak.textContent = `${streak} day${streak !== 1 ? 's' : ''}`;
+
+  // Recent activity: last 7 days with data
+  const datesWithEntries = [...new Set(entries.map((e) => e.date))].sort();
+  const recentDates = datesWithEntries.slice(-7);
+
+  historyList.innerHTML = '';
+  for (const date of recentDates) {
+    const dayStats = computeDailyStats(entries, date);
+    const dayEntries = entries.filter((e) => e.date === date);
+    const focusEntry = dayEntries.find((e) => e.sessionType === 'focus');
+
+    const entryEl = document.createElement('div');
+    entryEl.className = 'history-entry';
+    entryEl.innerHTML = `
+      <div>
+        <span class="history-date">${date}</span>
+      </div>
+      <div class="history-stats">
+        <div class="history-stat">
+          <span class="history-stat-value">${dayStats.focusSessions}</span>
+          <span class="history-stat-label">focus</span>
+        </div>
+        <div class="history-stat">
+          <span class="history-stat-value">${dayStats.focusMinutes}m</span>
+          <span class="history-stat-label">focus</span>
+        </div>
+      </div>
+      ${
+        focusEntry?.label
+          ? `<div style="font-size:0.8rem;color:var(--color-text-secondary);font-style:italic;">"${focusEntry.label}"</div>`
+          : ''
+      }
+    `;
+    historyList.appendChild(entryEl);
+  }
+
+  if (recentDates.length === 0) {
+    historyList.innerHTML =
+      '<div style="color:var(--color-text-secondary);font-style:italic;padding:16px;">No sessions yet.</div>';
+  }
+}
+
 function updateCaptureOrbs(sessionIndex: number): void {
   sessionOrbImgs.forEach((img, idx) => {
     const orbNum = idx + 1;
@@ -337,6 +435,7 @@ function populateSettingsUI(s: AppSettings): void {
   inputSoundEnabled.checked = s.soundEnabled;
   inputNotificationsEnabled.checked = s.notificationsEnabled;
   inputCloseToTray.checked = s.closeToTray;
+  inputDailyGoal.value = String(s.dailyGoal);
   updateThemeSelect(s.theme);
 }
 
@@ -351,6 +450,7 @@ function readSettingsUI(): AppSettings {
     notificationsEnabled: inputNotificationsEnabled.checked,
     theme: inputTheme.value as AppSettings['theme'],
     closeToTray: inputCloseToTray.checked,
+    dailyGoal: parseInt(inputDailyGoal.value, 10) || 4,
   };
 }
 
@@ -417,6 +517,10 @@ inputCloseToTray.addEventListener('change', async () => {
   }
 });
 
+inputSessionLabel.addEventListener('input', () => {
+  currentSessionLabel = inputSessionLabel.value.trim();
+});
+
 // ---------- Engine Listener ----------
 
 let lastTrayTitle = '';
@@ -458,15 +562,35 @@ engine.addListener((event) => {
   // Keep tray tooltip in sync with remaining time (FR-9)
   updateTrayTitle(event.state);
 
-  if (event.type === 'sessionComplete') {
-    const state = event.state;
+  if (event.type === 'sessionComplete' && event.session) {
+    const { session } = event;
     // Play alert sound for the session that just completed (FR-5)
     const completedType: AlertSound =
-      state.sessionType === 'focus' ? 'focus' : 'break';
+      session.type === 'focus' ? 'focus' : 'break';
     playAlert(completedType);
 
     // Native desktop notification (FR-4) — fire and forget
-    void notifySessionEnd(state.sessionType, state.sessionIndex);
+    void notifySessionEnd(session.type, state.sessionsCompleted);
+
+    // Log the completed session (FR-10, FR-11)
+    const date = new Date(session.endedAt).toISOString().split('T')[0];
+    void saveSessionLogEntry({
+      id: `${session.startedAt}-${session.type}`,
+      sessionType: session.type,
+      label: currentSessionLabel || null,
+      durationSeconds: session.durationSeconds,
+      completedSeconds: session.completedSeconds,
+      startedAt: session.startedAt,
+      endedAt: session.endedAt,
+      date,
+    });
+
+    // Clear the label after logging so it doesn't carry over
+    currentSessionLabel = '';
+    const labelInput = document.getElementById(
+      'input-session-label'
+    ) as HTMLInputElement | null;
+    if (labelInput) labelInput.value = '';
   }
 });
 
@@ -567,10 +691,25 @@ btnSettings.addEventListener('click', () => {
   screenSettings.classList.add('active');
 });
 
+btnStats.addEventListener('click', () => {
+  screenTimer.hidden = true;
+  screenStats.hidden = false;
+  screenTimer.classList.remove('active');
+  screenStats.classList.add('active');
+  renderStats();
+});
+
 btnBackToTimer.addEventListener('click', () => {
   screenSettings.hidden = true;
   screenTimer.hidden = false;
   screenSettings.classList.remove('active');
+  screenTimer.classList.add('active');
+});
+
+btnBackToTimerFromStats.addEventListener('click', () => {
+  screenStats.hidden = true;
+  screenTimer.hidden = false;
+  screenStats.classList.remove('active');
   screenTimer.classList.add('active');
 });
 
