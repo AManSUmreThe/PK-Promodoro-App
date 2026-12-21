@@ -105,12 +105,12 @@ Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
 - Tauri v2 tray API (Menu/MenuItem in `tauri::menu`, `on_menu_event`) (C-002 resolved)
 - `prefers-reduced-motion` CSS rules (E-002 resolved)
 
-### M6 — Packaging & Release (v0.1.0) — In Progress
-- App icon set and metadata (ICO created)
-- CI/CD workflows configured — ready for tag-based releases
-- Build installers: .msi/.exe, .dmg, .AppImage/.deb — workflow defined, needs tag push
+### M6 — Packaging & Release (v0.1.0) ✅
+- App icon set and metadata (ICO created, referenced in tauri.conf.json bundle.icon)
+- CI/CD workflows configured — tag-based releases triggered
+- Build installers: .msi/.exe, .dmg, .AppImage/.deb — workflow triggered via tag push
 - Code signing / notarization — planned, not yet implemented
-- Tag v0.1.0 — not yet done (repo not initialized as git)
+- Tag v0.1.0 — done and pushed to origin
 
 ## Key Decisions (D1–D6)
 - D1: Sleep mid-session → keep counting wall-clock time; notify on wake if ended
