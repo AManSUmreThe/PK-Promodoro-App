@@ -271,9 +271,14 @@
         <div class="settings-card">
           <div class="settings-header">
             <h2>Stats</h2>
-            <button class="btn secondary" id="btn-back-to-timer-from-stats">
-              ← Back
-            </button>
+            <div class="settings-actions">
+              <button class="btn secondary" id="btn-export-csv">
+                Export CSV
+              </button>
+              <button class="btn secondary" id="btn-back-to-timer-from-stats">
+                ← Back
+              </button>
+            </div>
           </div>
 
           <div class="settings-section">
@@ -301,7 +306,14 @@
           </div>
 
           <div class="settings-section">
-            <h3>Recent activity (last 7 days)</h3>
+            <h3>Weekly breakdown (last 4 weeks)</h3>
+            <div class="history-list" id="weekly-stats">
+              <!-- Populated by JavaScript -->
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Recent activity (last 30 days)</h3>
             <div class="history-list" id="history-list">
               <!-- Populated by JavaScript -->
             </div>

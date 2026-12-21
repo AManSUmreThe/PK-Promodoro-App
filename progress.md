@@ -123,6 +123,19 @@ Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
 - Engine: `startedAt` tracked in TimerState, `CompletedSession` emitted on sessionComplete event
 - `npm run build`, `npm test` (18/18), `npm run lint`, `tsc --noEmit` all pass
 
+### v0.3 — Polish (In Progress)
+- Mini always-on-top mode (FR-15) ✅
+  - `body[data-mini-mode="true"]` CSS compacts UI (smaller timer, hidden hints, compact buttons)
+  - Ctrl/Cmd + M keyboard shortcut toggles mini mode
+  - `WebviewWindow.setAlwaysOnTop()` pins window above others
+  - Reduced motion respected
+- CSV export (FR-16) ✅
+  - "Export CSV" button on stats screen
+  - Exports session log with date, type, label, durations, timestamps
+  - Downloads as `.csv` file with date-stamped filename
+- Global shortcuts (FR-14) — Blocked: no `tauri-plugin-global-shortcut` for Tauri v2 yet
+- Launch at login — Blocked: no auto-launch plugin for Tauri v2 yet
+
 ## Key Decisions (D1–D6)
 - D1: Sleep mid-session → keep counting wall-clock time; notify on wake if ended
 - D2: Quit mid-session → restore if still within end time, else discard

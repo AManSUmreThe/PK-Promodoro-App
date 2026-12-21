@@ -1261,3 +1261,47 @@ body[data-phase="longBreak"] .walker {
   font-family: var(--font-mono);
   font-size: 0.9rem;
 }
+
+/* ==========================================================================
+   Mini always-on-top mode (v0.3)
+   ========================================================================== */
+
+body[data-mini-mode="true"] #app {
+  max-width: 320px;
+  padding: 16px;
+  gap: 12px;
+}
+
+body[data-mini-mode="true"] .timer-card {
+  padding: 24px 16px;
+}
+
+body[data-mini-mode="true"] .time-display {
+  font-size: 32px !important;
+}
+
+body[data-mini-mode="true"] .controls,
+body[data-mini-mode="true"] .battle-menu {
+  max-width: 240px;
+}
+
+body[data-mini-mode="true"] .hp-bar-wrap {
+  max-width: 200px;
+  margin-bottom: 16px;
+}
+
+body[data-mini-mode="true"] .session-label-wrap,
+body[data-mini-mode="true"] .settings-card,
+body[data-mini-mode="true"] .screen {
+  max-width: 320px;
+}
+
+body[data-mini-mode="true"] .kbd-hint {
+  display: none;
+}
+
+body[data-mini-mode="true"] .btn {
+  min-width: unset;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+}

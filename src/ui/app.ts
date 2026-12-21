@@ -6,9 +6,11 @@ import {
   loadSessionLog,
   computeDailyStats,
   computeStreak,
+  computeWeeklyStats,
   DEFAULT_SETTINGS,
 } from '../lib/storage';
 import { listen } from '@tauri-apps/api/event';
+import { WebviewWindow } from '@tauri-apps/api/webviewWindow';
 import { createCompanion } from './companion';
 import { invoke } from '@tauri-apps/api/core';
 import type { TimerState, SessionType } from '../lib/timer/types';
@@ -87,6 +89,9 @@ const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
 const btnSkip = document.getElementById('btn-skip') as HTMLButtonElement;
 const btnSettings = document.getElementById('btn-settings') as HTMLButtonElement;
 const btnStats = document.getElementById('btn-stats') as HTMLButtonElement;
+const btnExportCsv = document.getElementById(
+  'btn-export-csv'
+) as HTMLButtonElement;
 const btnBackToTimer = document.getElementById(
   'btn-back-to-timer'
 ) as HTMLButtonElement;
@@ -346,13 +351,15 @@ function render(state: TimerState): void {
 }
 
 /**
- * Render the stats screen with today's stats, streak, and recent history (v0.2).
+ * Render the stats screen with today's stats, streak, weekly breakdown,
+ * and recent 30-day history (v0.2).
  */
 async function renderStats(): Promise<void> {
   const entries = await loadSessionLog();
   const today = new Date().toISOString().split('T')[0];
   const daily = computeDailyStats(entries, today);
   const streak = computeStreak(entries, today);
+  const weekly = computeWeeklyStats(entries);
 
   statFocusSessions.textContent = String(daily.focusSessions);
   statFocusMinutes.textContent = String(daily.focusMinutes);
@@ -360,9 +367,46 @@ async function renderStats(): Promise<void> {
   statDailyGoal.textContent = `${daily.focusSessions}/${settings.dailyGoal}`;
   statStreak.textContent = `${streak} day${streak !== 1 ? 's' : ''}`;
 
-  // Recent activity: last 7 days with data
+  // Weekly breakdown (last 4 weeks)
+  const weeklyEl = document.getElementById('weekly-stats');
+  if (weeklyEl) {
+    const recentWeeks = weekly.slice(0, 4);
+    weeklyEl.innerHTML = '';
+    if (recentWeeks.length === 0) {
+      weeklyEl.innerHTML =
+        '<div style="color:var(--color-text-secondary);font-style:italic;padding:16px;">No sessions yet.</div>';
+    } else {
+      for (const week of recentWeeks) {
+        const weekStart = new Date(week.weekStart + 'T00:00:00');
+        const weekEnd = new Date(weekStart);
+        weekEnd.setDate(weekEnd.getDate() + 6);
+        const weekLabel = `${weekStart.toISOString().split('T')[0]} → ${weekEnd.toISOString().split('T')[0]}`;
+
+        const entryEl = document.createElement('div');
+        entryEl.className = 'history-entry';
+        entryEl.innerHTML = `
+          <div>
+            <span class="history-date">${weekLabel}</span>
+          </div>
+          <div class="history-stats">
+            <div class="history-stat">
+              <span class="history-stat-value">${week.focusSessions}</span>
+              <span class="history-stat-label">sessions</span>
+            </div>
+            <div class="history-stat">
+              <span class="history-stat-value">${week.focusMinutes}m</span>
+              <span class="history-stat-label">focus</span>
+            </div>
+          </div>
+        `;
+        weeklyEl.appendChild(entryEl);
+      }
+    }
+  }
+
+  // Recent activity: last 30 days with data
   const datesWithEntries = [...new Set(entries.map((e) => e.date))].sort();
-  const recentDates = datesWithEntries.slice(-7);
+  const recentDates = datesWithEntries.slice(-30);
 
   historyList.innerHTML = '';
   for (const date of recentDates) {
@@ -713,6 +757,48 @@ btnBackToTimerFromStats.addEventListener('click', () => {
   screenTimer.classList.add('active');
 });
 
+btnExportCsv.addEventListener('click', async () => {
+  const entries = await loadSessionLog();
+  if (entries.length === 0) {
+    return;
+  }
+
+  const headers = [
+    'Date',
+    'Session Type',
+    'Label',
+    'Planned Duration (min)',
+    'Completed Duration (min)',
+    'Started At',
+    'Ended At',
+  ];
+
+  const rows = entries.map((e) => [
+    e.date,
+    e.sessionType,
+    e.label ?? '',
+    Math.round(e.durationSeconds / 60 * 100) / 100,
+    Math.round(e.completedSeconds / 60 * 100) / 100,
+    new Date(e.startedAt).toISOString(),
+    new Date(e.endedAt).toISOString(),
+  ]);
+
+  const csvContent = [
+    headers.join(','),
+    ...rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')),
+  ].join('\n');
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `promodoro-sessions-${new Date().toISOString().split('T')[0]}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
 btnSaveSettings.addEventListener('click', async () => {
   const s = readSettingsUI();
   await persistSettings(s);
@@ -772,8 +858,42 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
       engine.skip();
       syncLoop();
       break;
+    case 'm':
+    case 'M':
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        toggleMiniMode();
+      }
+      break;
   }
 });
+
+/**
+ * Toggle mini always-on-top mode (v0.3).
+ * Compacts the UI and pins the window on top of other windows.
+ */
+async function toggleMiniMode(): Promise<void> {
+  const isMini = document.documentElement.dataset.miniMode === 'true';
+  const next = !isMini;
+
+  if (next) {
+    document.documentElement.dataset.miniMode = 'true';
+    try {
+      const win = WebviewWindow.getCurrent();
+      await win.setAlwaysOnTop(true);
+    } catch {
+      // Tauri not available in plain browser — CSS-only mini mode
+    }
+  } else {
+    document.documentElement.dataset.miniMode = 'false';
+    try {
+      const win = WebviewWindow.getCurrent();
+      await win.setAlwaysOnTop(false);
+    } catch {
+      // Tauri not available in plain browser
+    }
+  }
+}
 
 // ---------- Visibility Handling ----------
 
@@ -829,11 +949,30 @@ async function setupTrayListener(): Promise<void> {
 // The frontend only persists the setting and sends it to the backend.
 // No beforeunload handler is needed here.
 
+// ---------- Global Shortcut Listener (v0.3) ----------
+
+async function setupGlobalShortcutListener(): Promise<void> {
+  try {
+    await listen('global-shortcut', (_event) => {
+      const state = engine.getState();
+      if (state.status === 'running') {
+        engine.pause();
+      } else {
+        engine.start();
+      }
+      syncLoop();
+    });
+  } catch {
+    // Tauri not available in plain browser — global shortcuts won't work
+  }
+}
+
 // ---------- Init ----------
 
 (async function init() {
   await loadAndApplySettings();
   setupTrayListener();
+  setupGlobalShortcutListener();
   render(engine.getState());
   syncLoop();
   (window as TauriWindow).__promodoroEngine = engine;

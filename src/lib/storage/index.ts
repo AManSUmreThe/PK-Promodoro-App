@@ -8,6 +8,7 @@ import {
 } from './types';
 
 export { DEFAULT_SETTINGS };
+export type { SessionLogEntry };
 
 const STORAGE_KEY = 'promodoro-settings';
 
@@ -137,4 +138,48 @@ export function computeStreak(entries: SessionLogEntry[], today: string): number
   }
 
   return streak;
+}
+
+/**
+ * Compute weekly stats: sessions and minutes per week (Monday-start weeks).
+ * Returns entries sorted by week start date descending.
+ */
+export function computeWeeklyStats(
+  entries: SessionLogEntry[],
+): {
+  weekStart: string;
+  focusSessions: number;
+  focusMinutes: number;
+  totalSessions: number;
+}[] {
+  const byWeek = new Map<
+    string,
+    { focusSessions: number; focusMinutes: number; totalSessions: number }
+  >();
+
+  for (const entry of entries) {
+    const date = new Date(entry.date + 'T00:00:00');
+    const day = date.getDay(); // 0 = Sunday
+    const mondayOffset = (day + 6) % 7; // days since Monday
+    date.setDate(date.getDate() - mondayOffset);
+    const weekStart = date.toISOString().split('T')[0];
+
+    const existing = byWeek.get(weekStart) || {
+      focusSessions: 0,
+      focusMinutes: 0,
+      totalSessions: 0,
+    };
+
+    if (entry.sessionType === 'focus') {
+      existing.focusSessions += 1;
+      existing.focusMinutes += Math.round(entry.completedSeconds / 60);
+    }
+    existing.totalSessions += 1;
+
+    byWeek.set(weekStart, existing);
+  }
+
+  return [...byWeek.entries()]
+    .map(([weekStart, stats]) => ({ weekStart, ...stats }))
+    .sort((a, b) => b.weekStart.localeCompare(a.weekStart));
 }

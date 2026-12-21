@@ -7,15 +7,73 @@ A lightweight, distraction-free desktop Pomodoro timer. It starts fast, uses min
 ## Table of Contents
 
 1. [Overview](#overview)
-2. [Features](#features)
-3. [Functional Requirements](#functional-requirements)
-4. [Non-Functional Requirements](#non-functional-requirements)
-5. [System Requirements](#system-requirements)
-6. [Suggested Tech Stack](#suggested-tech-stack)
-7. [Default Settings](#default-settings)
-8. [Keyboard Shortcuts](#keyboard-shortcuts)
-9. [Out of Scope](#out-of-scope)
-10. [Roadmap](#roadmap)
+2. [Getting Started](#getting-started)
+3. [Features](#features)
+4. [Functional Requirements](#functional-requirements)
+5. [Non-Functional Requirements](#non-functional-requirements)
+6. [System Requirements](#system-requirements)
+7. [Suggested Tech Stack](#suggested-tech-stack)
+8. [Default Settings](#default-settings)
+9. [Keyboard Shortcuts](#keyboard-shortcuts)
+10. [Out of Scope](#out-of-scope)
+11. [Roadmap](#roadmap)
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js LTS (recommended)
+- Rust toolchain (for building the Tauri backend)
+- Platform build tools:
+  - **Windows:** Visual Studio Build Tools with C++ workload
+  - **macOS:** Xcode Command Line Tools (`xcode-select --install`)
+  - **Linux:** `build-essential` and WebKitGTK development packages
+
+### Development
+
+```bash
+# Install dependencies
+npm install
+
+# Run in development mode (Vite dev server + Tauri)
+npm run tauri dev
+
+# Run tests
+npm test
+
+# Lint the codebase
+npm run lint
+
+# Build the frontend for production
+npm run build
+```
+
+### Production Build
+
+```bash
+# Build frontend and package installers for all platforms
+npm run tauri build
+
+# Installers are output to src-tauri/target/release/bundle/
+```
+
+### Project Structure
+
+| Path | Purpose |
+|------|---------|
+| `src/lib/timer/engine.ts` | Pure TypeScript timer engine (timestamp-based) |
+| `src/lib/timer/types.ts` | Timer state and event types |
+| `src/lib/storage/` | Settings and session log persistence |
+| `src/lib/notify/` | Desktop notifications and sound alerts |
+| `src/ui/app.ts` | Frontend application logic |
+| `src/ui/styles.css` | All UI styles including Pokémon pixel theme |
+| `src/ui/companion.ts` | Ball timer + walking companion animations |
+| `index.html` | Application HTML |
+| `src-tauri/src/main.rs` | Rust backend (commands, tray, single-instance lock) |
+| `src-tauri/tauri.conf.json` | Tauri v2 configuration |
+| `vite.config.ts` | Vite build configuration |
 
 ---
 
@@ -220,23 +278,26 @@ To keep the app lightweight, these are intentionally excluded from the initial v
 
 ## Roadmap
 
-**v0.1 (MVP)**
+**v0.1.0 (MVP) — Released**
 - Timer engine with focus / short break / long break cycle
 - Start, pause, reset, skip
 - Notifications and sound
 - Configurable durations and persistent settings
-- Basic tray support
+- Basic tray support (Start/Pause, Skip, Show, Quit)
+- Close-to-tray, single-instance lock
+- Light / Dark / System + Pokémon Day / Pokémon Night themes
+- Pokémon sprite animations (ball timer + walking companion)
 
-**v0.2**
-- Task labels and session history
-- Daily stats and daily goal
-- Light / dark theme
+**v0.2 — Productivity (In Progress)**
+- Task labels per focus session ✅
+- Session history (last 7 / 30 days) ✅ (7 days done, 30 days pending)
+- Daily stats and daily goal ✅
 
-**v0.3**
-- Mini always-on-top mode
-- Global shortcuts
-- Launch at login
-- CSV export
+**v0.3 — Polish (In Progress)**
+- Mini always-on-top mode ✅ (Ctrl/Cmd + M)
+- CSV export from session history ✅ (Stats screen → Export CSV)
+- Global shortcuts (start/pause from background) — blocked: no Tauri v2 plugin yet
+- Launch at login — blocked: no Tauri v2 plugin yet
 
 **Future ideas**
 - Custom sound uploads

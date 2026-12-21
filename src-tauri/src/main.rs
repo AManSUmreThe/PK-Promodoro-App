@@ -8,6 +8,7 @@ use tauri::{Emitter, Manager, State};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{TrayIcon, TrayIconBuilder};
 
+
 /// Cross-process single-instance lock.
 ///
 /// Binds to a reserved localhost port before creating the Tauri app.
@@ -97,6 +98,8 @@ fn set_close_to_tray(state: State<'_, AppState>, enabled: bool) {
 fn quit_app(app: tauri::AppHandle) {
     app.exit(0);
 }
+
+
 
 fn main() {
     // Single-instance lock (M-001 / decision D6).
