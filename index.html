@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pomodoro Desktop</title>
+    <link rel="stylesheet" href="/src/ui/styles.css" />
+  </head>
+  <body>
+    <div id="app" role="application" aria-label="Pomodoro timer">
+      <!-- ===== Timer Screen ===== -->
+      <section id="screen-timer" class="screen active">
+        <div class="timer-card" id="timer-card">
+          <!-- Companion sprite (pixel theme only, shown via CSS for pokemon themes) -->
+          <img
+            id="companion-sprite"
+            class="companion-sprite pixel"
+            src="/assets/companion/companion-focus.svg"
+            alt=""
+          />
+
+          <div class="state-label" id="state-label">Idle</div>
+          <div class="time-display" id="time-display">25:00</div>
+
+          <!-- Session capture orbs (pixel theme only, shown via CSS for pokemon themes) -->
+          <div class="session-orbs" id="session-orbs">
+            <img
+              class="session-orb upcoming"
+              src="/assets/icons/orb-upcoming.svg"
+              alt="Session 1"
+            />
+            <img
+              class="session-orb upcoming"
+              src="/assets/icons/orb-upcoming.svg"
+              alt="Session 2"
+            />
+            <img
+              class="session-orb upcoming"
+              src="/assets/icons/orb-upcoming.svg"
+              alt="Session 3"
+            />
+            <img
+              class="session-orb upcoming"
+              src="/assets/icons/orb-upcoming.svg"
+              alt="Session 4"
+            />
+          </div>
+
+          <!-- Session counter text (normal themes) -->
+          <div class="session-indicator" id="session-indicator" hidden>
+            Session 1
+          </div>
+
+          <!-- Circular progress ring (normal themes) -->
+          <div class="progress-wrap" id="progress-ring-wrap">
+            <svg class="progress-svg" viewBox="0 0 260 260">
+              <circle
+                class="progress-circle"
+                cx="130"
+                cy="130"
+                r="120"
+                stroke="#d2d2d7"
+                stroke-width="10"
+              />
+              <circle
+                class="progress-fill"
+                cx="130"
+                cy="130"
+                r="120"
+                stroke="#0a84ff"
+                stroke-width="10"
+                stroke-dasharray="754"
+                stroke-dashoffset="754"
+              />
+            </svg>
+          </div>
+
+          <!-- HP bar (pixel theme only, shown via CSS for pokemon themes) -->
+          <div class="hp-bar-wrap" id="hp-bar-wrap">
+            <div class="hp-bar-label">TIME</div>
+            <div class="hp-bar-frame">
+              <div
+                class="hp-bar-fill"
+                id="hp-bar-fill"
+                style="width: 100%"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Single-row controls (normal themes) -->
+          <div class="controls" id="controls-row">
+            <button class="btn primary" id="btn-start-pause">
+              Start
+              <span class="kbd">Space</span>
+            </button>
+            <button class="btn secondary danger" id="btn-reset" disabled>
+              Reset
+              <span class="kbd">R</span>
+            </button>
+            <button class="btn secondary" id="btn-skip" disabled>
+              Skip
+              <span class="kbd">S</span>
+            </button>
+          </div>
+
+          <!-- 2x2 Battle menu (pixel theme only, shown via CSS for pokemon themes) -->
+          <div class="battle-menu" id="battle-menu">
+            <button class="btn primary" id="btn-start-pause-battle">
+              Start
+            </button>
+            <button class="btn secondary danger" id="btn-reset-battle" disabled>
+              Reset
+            </button>
+            <button class="btn secondary" id="btn-skip-battle" disabled>
+              Skip
+            </button>
+            <button class="btn secondary" id="btn-settings-battle">
+              Settings
+            </button>
+          </div>
+
+          <button class="btn secondary" id="btn-settings">
+            ⚙️ Settings
+          </button>
+
+          <div class="kbd-hint">
+            Keyboard:
+            <kbd>Space</kbd> Start/Pause ·
+            <kbd>R</kbd> Reset ·
+            <kbd>S</kbd> Skip ·
+            <kbd>Ctrl/Cmd + ,</kbd> Settings
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Settings Screen ===== -->
+      <section id="screen-settings" class="screen" hidden>
+        <div class="settings-card">
+          <div class="settings-header">
+            <h2>Settings</h2>
+            <button class="btn secondary" id="btn-back-to-timer">← Back</button>
+          </div>
+
+          <div class="settings-section">
+            <h3>Durations (minutes)</h3>
+            <div class="setting-row">
+              <label>Focus duration</label>
+              <input
+                type="number"
+                id="input-focus-duration"
+                min="1"
+                max="120"
+                step="1"
+                aria-label="Focus duration in minutes"
+              />
+            </div>
+            <div class="setting-row">
+              <label>Short break</label>
+              <input
+                type="number"
+                id="input-short-break"
+                min="1"
+                max="60"
+                step="1"
+                aria-label="Short break duration in minutes"
+              />
+            </div>
+            <div class="setting-row">
+              <label>Long break</label>
+              <input
+                type="number"
+                id="input-long-break"
+                min="1"
+                max="60"
+                step="1"
+                aria-label="Long break duration in minutes"
+              />
+            </div>
+            <div class="setting-row">
+              <label>Sessions before long break</label>
+              <input
+                type="number"
+                id="input-sessions-before-long"
+                min="1"
+                max="20"
+                step="1"
+                aria-label="Sessions before long break"
+              />
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Behavior</h3>
+            <div class="setting-row toggle-row">
+              <label>Auto-start next session</label>
+              <input type="checkbox" id="input-auto-start" />
+            </div>
+            <div class="setting-row toggle-row">
+              <label>Sound alerts</label>
+              <input type="checkbox" id="input-sound-enabled" checked />
+            </div>
+            <div class="setting-row toggle-row">
+              <label>Desktop notifications</label>
+              <input type="checkbox" id="input-notifications-enabled" checked />
+            </div>
+            <div class="setting-row toggle-row">
+              <label>Close to tray</label>
+              <input type="checkbox" id="input-close-to-tray" />
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Theme</h3>
+            <div class="setting-row">
+              <label>Theme</label>
+              <select id="input-theme">
+                <option value="system">System</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+                <option value="pokemon-day">Pokémon Day</option>
+                <option value="pokemon-night">Pokémon Night</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-actions">
+            <button class="btn primary" id="btn-save-settings">Save</button>
+            <button class="btn secondary" id="btn-reset-settings">Reset to defaults</button>
+          </div>
+
+          <p class="settings-hint">
+            Settings are saved locally on your machine. Nothing is sent anywhere.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/ui/app.ts"></script>
+  </body>
+</html>

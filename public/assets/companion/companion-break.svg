@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Companion sprite: break pose, sitting and sipping -->
+  <!-- Body -->
+  <rect x="12" y="16" width="8" height="8" fill="#38A848" stroke="#282828" stroke-width="1"/>
+  <!-- Head -->
+  <circle cx="16" cy="13" r="4" fill="#F8F8F0" stroke="#282828" stroke-width="1"/>
+  <!-- Eyes (content) -->
+  <rect x="14" y="11" width="2" height="2" fill="#282828"/>
+  <rect x="20" y="11" width="2" height="2" fill="#282828"/>
+  <!-- Drink -->
+  <rect x="14" y="22" width="4" height="6" fill="#3078D8" stroke="#282828" stroke-width="1"/>
+  <rect x="15" y="21" width="2" height="2" fill="#FFFFFF"/>
+</svg>

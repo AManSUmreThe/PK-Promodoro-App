@@ -1,0 +1,1020 @@
+/* ==========================================================================
+   Pomodoro Desktop — UI Styles
+   ========================================================================== */
+
+/* --- Pixel Fonts (SIL Open Font License) --- */
+@font-face {
+  font-family: "Press Start 2P";
+  src: url("/assets/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VT323";
+  src: url("/assets/fonts/VT323-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Color palette (light theme) */
+  --color-bg: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-text: #1d1d1f;
+  --color-text-secondary: #86868b;
+  --color-accent: #0a84ff;
+  --color-accent-hover: #006ee6;
+  --color-focus: #ff3b30;
+  --color-focus-bg: #fdeaea;
+  --color-break: #34c759;
+  --color-break-bg: #e9f7ea;
+  --color-paused: #afb2b7;
+  --color-border: #d2d2d7;
+  --color-danger: #ff453a;
+  --color-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+
+  /* Layout */
+  --radius: 16px;
+  --radius-sm: 8px;
+  --spacing: 24px;
+  --spacing-sm: 12px;
+
+  /* Fonts */
+  --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
+  --font-mono: "SF Mono", Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #000000;
+    --color-surface: #1c1c1e;
+    --color-text: #f5f5f7;
+    --color-text-secondary: #8e8e93;
+    --color-accent: #0a84ff;
+    --color-accent-hover: #3a96ff;
+    --color-focus: #ff453a;
+    --color-focus-bg: #2c1a1a;
+    --color-break: #30d158;
+    --color-break-bg: #162e1b;
+    --color-paused: #48484a;
+    --color-border: #38383a;
+    --color-danger: #ff453a;
+    --color-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  }
+}
+
+[data-theme="light"] {
+  --color-bg: #ffffff;
+  --color-surface: #f5f5f7;
+  --color-text: #1d1d1f;
+  --color-text-secondary: #86868b;
+  --color-focus-bg: #fdeaea;
+  --color-break-bg: #e9f7ea;
+  --color-paused: #afb2b7;
+  --color-border: #d2d2d7;
+  --color-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="dark"] {
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-text: #f5f5f7;
+  --color-text-secondary: #8e8e93;
+  --color-focus-bg: #2c1a1a;
+  --color-break-bg: #162e1b;
+  --color-paused: #48484a;
+  --color-border: #38383a;
+  --color-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  width: 100%;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#app {
+  width: 100%;
+  max-width: 560px;
+  padding: var(--spacing);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing);
+}
+
+/* ==========================================================================
+   Timer Display
+   ========================================================================== */
+
+.timer-card {
+  width: 100%;
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  padding: 48px 32px;
+  text-align: center;
+  box-shadow: var(--color-shadow);
+  border: 1px solid var(--color-border);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.timer-card.focus {
+  border-color: var(--color-focus);
+}
+
+.timer-card.break {
+  border-color: var(--color-break);
+}
+
+.timer-card.paused {
+  opacity: 0.85;
+}
+
+.state-label {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  color: var(--color-text-secondary);
+  transition: color 0.3s ease;
+}
+
+.timer-card.focus .state-label {
+  color: var(--color-focus);
+}
+
+.timer-card.break .state-label {
+  color: var(--color-break);
+}
+
+.timer-card.paused .state-label {
+  color: var(--color-paused);
+}
+
+.time-display {
+  font-family: var(--font-mono);
+  font-size: clamp(3rem, 12vw, 7rem);
+  font-weight: 300;
+  line-height: 1;
+  color: var(--color-text);
+  margin-bottom: 16px;
+  transition: color 0.3s ease;
+}
+
+.timer-card.focus .time-display {
+  color: var(--color-focus);
+}
+
+.timer-card.break .time-display {
+  color: var(--color-break);
+}
+
+.session-indicator {
+  font-size: 0.95rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 24px;
+}
+
+/* ==========================================================================
+   Progress Ring
+   ========================================================================== */
+
+.progress-wrap {
+  width: 260px;
+  height: 260px;
+  position: relative;
+  margin: 0 auto 32px auto;
+}
+
+.progress-svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-circle {
+  fill: none;
+  stroke: var(--color-border);
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease;
+}
+
+.timer-card.focus .progress-circle {
+  stroke: var(--color-focus);
+}
+
+.timer-card.break .progress-circle {
+  stroke: var(--color-break);
+}
+
+.progress-fill {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-dasharray: 754;
+  stroke-dashoffset: 754;
+  transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease;
+}
+
+.timer-card.focus .progress-fill {
+  stroke: var(--color-focus);
+}
+
+.timer-card.break .progress-fill {
+  stroke: var(--color-break);
+}
+
+/* ==========================================================================
+   Controls
+   ========================================================================== */
+
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: translateY(0);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.btn.primary {
+  background-color: var(--color-accent);
+  color: #fff;
+  border-color: var(--color-accent);
+  min-width: 120px;
+}
+
+.btn.primary:hover {
+  background-color: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.btn.secondary {
+  background-color: transparent;
+}
+
+.btn.danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.btn.danger:hover {
+  background-color: rgba(255, 69, 58, 0.1);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn.kbd {
+  font-size: 0.75rem;
+  margin-top: 4px;
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   Keyboard Hint
+   ========================================================================== */
+
+.kbd-hint {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin-top: auto;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  margin: 0 2px;
+}
+
+/* ==========================================================================
+   Screens
+   ========================================================================== */
+
+.screen {
+  display: none;
+  width: 100%;
+  max-width: 560px;
+  padding: var(--spacing);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing);
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* ==========================================================================
+   Settings
+   ========================================================================== */
+
+.settings-card {
+  width: 100%;
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  padding: 32px 24px;
+  box-shadow: var(--color-shadow);
+  border: 1px solid var(--color-border);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.settings-header {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.settings-header h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.settings-section {
+  width: 100%;
+  margin-bottom: 28px;
+}
+
+.settings-section h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 16px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.setting-row {
+  width: 100%;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting-row label {
+  font-size: 0.95rem;
+  color: var(--color-text);
+  font-weight: 500;
+}
+
+.setting-row input[type="number"],
+.setting-row select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.setting-row input[type="number"]:focus,
+.setting-row select:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  border-color: var(--color-accent);
+}
+
+.toggle-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+.settings-actions {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.settings-hint {
+  width: 100%;
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+  margin-top: 24px;
+  text-align: center;
+}
+
+.btn.back {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: transparent;
+  padding: 6px 12px;
+  font-size: 1rem;
+}
+
+.btn.back:hover {
+  color: var(--color-text);
+  background-color: var(--color-surface);
+}
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ==========================================================================
+   Reduced Motion (E-002)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .timer-card {
+    padding: 32px 20px;
+  }
+
+  .time-display {
+    font-size: 2.5rem;
+  }
+
+  .progress-wrap {
+    width: 200px;
+    height: 200px;
+  }
+}
+
+/* ==========================================================================
+   Pokémon Pixel Theme — Day Mode (Overworld / Dialogue Cream)
+   ========================================================================== */
+
+[data-theme="pokemon-day"] {
+  --color-bg: #F8F8F0;
+  --color-surface: #E8E8D8;
+  --color-text: #181818;
+  --color-text-secondary: #585858;
+  --color-focus: #D83830;
+  --color-focus-bg: #fdeaea;
+  --color-break: #38A848;
+  --color-break-bg: #e9f7ea;
+  --color-long-break: #3078D8;
+  --color-paused: #888890;
+  --color-border: #282828;
+  --color-shadow: none;
+
+  --font-main: "VT323", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-mono: "Press Start 2P", "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  --radius: 0;
+  --radius-sm: 0;
+}
+
+[data-theme="pokemon-day"] body {
+  -webkit-font-smoothing: antialiased;
+  transition: none;
+}
+
+[data-theme="pokemon-day"] .timer-card,
+[data-theme="pokemon-day"] .settings-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: none;
+  border: 4px solid var(--color-border);
+  transition: none;
+}
+
+/* Double-line RPG dialogue frame */
+[data-theme="pokemon-day"] .timer-card::before,
+[data-theme="pokemon-day"] .settings-card::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 2px solid var(--color-border);
+  pointer-events: none;
+  z-index: -1;
+}
+
+[data-theme="pokemon-day"] .timer-card.focus {
+  border-color: var(--color-focus);
+}
+
+[data-theme="pokemon-day"] .timer-card.break {
+  border-color: var(--color-break);
+}
+
+[data-theme="pokemon-day"] .timer-card.paused {
+  opacity: 1;
+  border-color: var(--color-paused);
+}
+
+[data-theme="pokemon-day"] .state-label {
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+[data-theme="pokemon-day"] .timer-card.focus .state-label {
+  color: var(--color-focus);
+}
+
+[data-theme="pokemon-day"] .timer-card.break .state-label {
+  color: var(--color-break);
+}
+
+[data-theme="pokemon-day"] .timer-card.paused .state-label {
+  color: var(--color-paused);
+}
+
+[data-theme="pokemon-day"] .time-display {
+  font-family: var(--font-mono);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text);
+  text-shadow: 2px 2px 0px var(--color-border);
+  transition: none;
+}
+
+[data-theme="pokemon-day"] .timer-card.focus .time-display {
+  color: var(--color-focus);
+}
+
+[data-theme="pokemon-day"] .timer-card.break .time-display {
+  color: var(--color-break);
+}
+
+/* ==========================================================================
+   Pokémon Pixel Theme — Night Mode (Johto Night / GBC Dark)
+   ========================================================================== */
+
+[data-theme="pokemon-night"] {
+  --color-bg: #181C28;
+  --color-surface: #242A3B;
+  --color-text: #F4F6FA;
+  --color-text-secondary: #9AA4BC;
+  --color-focus: #F05850;
+  --color-focus-bg: #2c1a1a;
+  --color-break: #48D070;
+  --color-break-bg: #162e1b;
+  --color-long-break: #58A8F8;
+  --color-paused: #6C768E;
+  --color-border: #D8DCE8;
+  --color-shadow: none;
+
+  --font-main: "VT323", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  --font-mono: "Press Start 2P", "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  --radius: 0;
+  --radius-sm: 0;
+}
+
+[data-theme="pokemon-night"] .timer-card,
+[data-theme="pokemon-night"] .settings-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: none;
+  border: 4px solid var(--color-border);
+  transition: none;
+}
+
+[data-theme="pokemon-night"] .timer-card::before,
+[data-theme="pokemon-night"] .settings-card::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border: 2px solid var(--color-border);
+  pointer-events: none;
+  z-index: -1;
+}
+
+[data-theme="pokemon-night"] .timer-card.focus {
+  border-color: var(--color-focus);
+}
+
+[data-theme="pokemon-night"] .timer-card.break {
+  border-color: var(--color-break);
+}
+
+[data-theme="pokemon-night"] .timer-card.paused {
+  opacity: 1;
+  border-color: var(--color-paused);
+}
+
+[data-theme="pokemon-night"] .state-label {
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+}
+
+[data-theme="pokemon-night"] .timer-card.focus .state-label {
+  color: var(--color-focus);
+}
+
+[data-theme="pokemon-night"] .timer-card.break .state-label {
+  color: var(--color-break);
+}
+
+[data-theme="pokemon-night"] .timer-card.paused .state-label {
+  color: var(--color-paused);
+}
+
+[data-theme="pokemon-night"] .time-display {
+  font-family: var(--font-mono);
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-text);
+  text-shadow: 2px 2px 0px var(--color-border);
+  transition: none;
+}
+
+[data-theme="pokemon-night"] .timer-card.focus .time-display {
+  color: var(--color-focus);
+}
+
+[data-theme="pokemon-night"] .timer-card.break .time-display {
+  color: var(--color-break);
+}
+
+/* ==========================================================================
+   Pixel Utilities
+   ========================================================================== */
+
+.pixel {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* ==========================================================================
+   Theme-driven component visibility
+   ========================================================================== */
+
+/* Hide pokemon elements by default (no data-theme or non-pokemon themes) */
+#hp-bar-wrap,
+#battle-menu,
+#session-orbs,
+#companion-sprite {
+  display: none !important;
+}
+
+/* Show non-pokemon elements by default */
+#progress-ring-wrap,
+#controls-row,
+#session-indicator {
+  display: block !important;
+}
+
+/* Override for pokemon themes */
+[data-theme^="pokemon"] #hp-bar-wrap,
+[data-theme^="pokemon"] #battle-menu,
+[data-theme^="pokemon"] #session-orbs,
+[data-theme^="pokemon"] #companion-sprite {
+  display: block !important;
+}
+
+[data-theme^="pokemon"] #progress-ring-wrap,
+[data-theme^="pokemon"] #controls-row,
+[data-theme^="pokemon"] #session-indicator {
+  display: none !important;
+}
+
+/* ==========================================================================
+   RPG HP Bar Progress (replaces circular ring in pixel theme)
+   ========================================================================== */
+
+.hp-bar-wrap {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto 32px auto;
+  position: relative;
+}
+
+.hp-bar-frame {
+  height: 24px;
+  border: 4px solid var(--color-border);
+  background-color: var(--color-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+[data-theme="pokemon-day"] .hp-bar-frame {
+  border-color: var(--color-border);
+}
+
+[data-theme="pokemon-night"] .hp-bar-frame {
+  border-color: var(--color-border);
+}
+
+.hp-bar-fill {
+  height: 100%;
+  width: 100%;
+  background-color: var(--color-focus);
+  transition: width 0.1s linear, background-color 0.3s ease;
+}
+
+[data-theme="pokemon-day"] .timer-card.focus .hp-bar-fill {
+  background-color: var(--color-focus);
+}
+
+[data-theme="pokemon-day"] .timer-card.break .hp-bar-fill {
+  background-color: var(--color-break);
+}
+
+[data-theme="pokemon-night"] .timer-card.focus .hp-bar-fill {
+  background-color: var(--color-focus);
+}
+
+[data-theme="pokemon-night"] .timer-card.break .hp-bar-fill {
+  background-color: var(--color-break);
+}
+
+.hp-bar-label {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   2×2 Battle Menu Controls (replaces single-row controls in pixel theme)
+   ========================================================================== */
+
+.battle-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  max-width: 320px;
+  margin-bottom: 24px;
+}
+
+.battle-menu .btn {
+  width: 100%;
+  min-width: unset;
+  border-radius: 0;
+  border: 2px solid var(--color-border);
+  background-color: var(--color-surface);
+  font-family: var(--font-main);
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 14px 16px;
+  text-align: center;
+  transition: none;
+  position: relative;
+}
+
+[data-theme="pokemon-day"] .battle-menu .btn {
+  color: var(--color-text);
+}
+
+[data-theme="pokemon-night"] .battle-menu .btn {
+  color: var(--color-text);
+}
+
+.battle-menu .btn:hover {
+  filter: none;
+  transform: none;
+  background-color: var(--color-bg);
+}
+
+.battle-menu .btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.battle-menu .btn.primary {
+  background-color: var(--color-focus);
+  color: #fff;
+  border-color: var(--color-focus);
+  border: 2px solid var(--color-focus);
+}
+
+.battle-menu .btn.primary:hover {
+  background-color: var(--color-focus);
+}
+
+.battle-menu .btn.secondary {
+  background-color: transparent;
+}
+
+/* Selection triangle (▶) for focused/hovered button */
+.battle-menu .btn::before {
+  content: "▶";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 0;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+  pointer-events: none;
+}
+
+.battle-menu .btn:focus-visible::before,
+.battle-menu .btn:hover::before {
+  opacity: 1;
+}
+
+.battle-menu .btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+/* ==========================================================================
+   Session Capture Orbs (4-session indicator)
+   ========================================================================== */
+
+.session-orbs {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.session-orb {
+  width: 24px;
+  height: 24px;
+}
+
+.session-orb.completed {
+  filter: none;
+}
+
+.session-orb.active {
+  filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.6));
+}
+
+.session-orb.upcoming {
+  opacity: 0.4;
+}
+
+/* ==========================================================================
+   Companion Sprite
+   ========================================================================== */
+
+.companion-sprite {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 16px;
+  image-rendering: pixelated;
+}
+
+.companion-sprite.pixel {
+  image-rendering: pixelated;
+}
+
+/* ==========================================================================
+   Settings — Theme Selector Updates
+   ========================================================================== */
+
+[data-theme="pokemon-day"] .setting-row select,
+[data-theme="pokemon-night"] .setting-row select {
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 2px solid var(--color-border);
+  border-radius: 0;
+}
+
+[data-theme="pokemon-day"] .setting-row select:focus,
+[data-theme="pokemon-night"] .setting-row select:focus {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+  border-color: var(--color-focus);
+}
+
+/* ==========================================================================
+   Accessibility
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* ==========================================================================
+   Reduced Motion (E-002)
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

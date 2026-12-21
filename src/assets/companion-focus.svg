@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- Companion sprite: focused studying pose -->
+  <!-- Body -->
+  <rect x="12" y="14" width="8" height="10" fill="#D83830" stroke="#282828" stroke-width="1"/>
+  <!-- Head -->
+  <circle cx="16" cy="11" r="4" fill="#F8F8F0" stroke="#282828" stroke-width="1"/>
+  <!-- Eyes -->
+  <rect x="14" y="9" width="2" height="2" fill="#282828"/>
+  <rect x="20" y="9" width="2" height="2" fill="#282828"/>
+  <!-- Book -->
+  <rect x="11" y="22" width="10" height="4" fill="#3078D8" stroke="#282828" stroke-width="1"/>
+</svg>

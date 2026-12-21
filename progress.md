@@ -1,0 +1,105 @@
+# Pomodoro Desktop — Implementation Progress
+
+Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
+
+## Completed
+
+### M0 — Project Setup ✅
+- Tauri v2 backend compiles (`cargo build` succeeds)
+- `ping` command registered and working
+- `tauri.conf.json` configured for Tauri v2 schema
+- App icon generated for Windows build
+- `tauri dev` runs successfully (Vite served separately on :5173)
+- `npm run build` succeeds (tiny footprint: ~7.8KB JS, ~5.3KB CSS)
+
+### M1 — Timer Engine ✅
+- Pure TypeScript, no UI/OS dependencies (`src/lib/timer/engine.ts`)
+- Timestamp-based (`endsAt`), not tick-counting — correct across sleep/suspend
+- State machine: idle/running/paused × focus/shortBreak/longBreak
+- Actions: start, pause, resume, reset, skip
+- Cycle logic: long break after N focus sessions, session counter
+- `tick()` method for animation-frame-driven updates
+- **18/18 unit tests pass** (`npm test` green): normal cycle, pause/resume, skip, reset, sleep/wake jump, custom durations, auto-start on/off
+
+### M2 — Core UI ✅
+- Large time display, state label (Focus / Break), session indicator
+- Start / Pause / Resume, Reset, Skip buttons
+- Progress ring (CSS/SVG)
+- Keyboard shortcuts (Space / R / S), guarded against firing while typing in inputs
+- Light / Dark / System theme via CSS variables + `data-theme` attribute
+- Basic accessibility: ARIA labels, focus order, contrast colors
+- Full focus → break → focus cycle works from UI via mouse and keyboard
+- App running successfully via `tauri dev`
+
+### M3 — Settings & Persistence ✅
+- Storage types defined (`src/lib/storage/types.ts`): `AppSettings`, defaults, schema versioning
+- Frontend storage module (`src/lib/storage/index.ts`): `loadSettings` / `saveSettings` with corrupt-file fallback to defaults
+- Tauri backend commands: `storage_read`, `storage_write` using OS app-data directory
+- Settings screen wired into UI: durations, auto-start, sound, notifications, theme
+- Settings persist and apply to engine config on save; survive restart; corrupt file → defaults
+
+## Next Steps
+
+### M3 — Settings & Persistence (1 day)
+- Settings screen: durations, long-break interval, auto-start, sound, notifications, theme
+- Persist to JSON in OS app-data directory (via Tauri path APIs)
+- Versioned schema with migration hook
+- Fall back to defaults if file missing or corrupt
+- Persist and restore running-session state on launch
+
+### M4 — Notifications & Sound ✅
+- Native desktop notifications via Tauri command (`notify-rust` backend) + fallback to document.title
+- Programmatic alert sounds via Web Audio API (no external files/license issues): rising chime for focus, descending tone for break, simple beep
+- Volume/mute control tied to settings checkbox
+- Different message for focus-ended vs break-ended sessions (FR-4, FR-5)
+- Wired into `sessionComplete` engine event
+
+### M5 — System Tray & Window Behavior ✅
+- System tray icon with menu (Start/Pause, Skip, Show Window, Quit)
+- Tray tooltip shows remaining time (updated via `set_tray_title` Tauri command)
+- Frontend listens to `tray-action` events for tray controls
+- `quit_app` command for clean shutdown from tray
+- notify-rust for cross-platform native notifications
+
+### Phase 1 — Build Unblocking ✅
+- B-001: Fixed Windows ICO (proper bottom-up DIB format accepted by RC.EXE)
+- N-004: Vite outputs to `dist/`, `tauri.conf.json` uses `beforeBuildCommand`/`beforeDevCommand`
+- C-002: Tauri v2 tray API verified in code
+- C-001: Closed (won't fix — SVG fallback works)
+
+### Phase 2 — Desktop Behavior ✅
+- M-001: Single-instance lock via TCP port bind (port 47123)
+- N-002 Part A: Tray title throttled via `lastTrayTitle` (only changes once per second)
+- N-002 Part B: Switched from `requestAnimationFrame` to `setInterval(250ms)` — timer keeps running when window hidden
+- M-002: Close-to-tray implemented (Rust `AppState` with `AtomicBool`, `on_window_event` close interception, frontend setting wired)
+
+### Phase 3 — UI Correctness ✅
+- N-001: No duplicate element IDs in index.html
+- N-003: Theme-driven visibility via CSS `[data-theme^="pokemon"]` selectors
+- E-001: Battle menu focus indicator (▶ on :focus-visible/:hover)
+- E-002: `prefers-reduced-motion` CSS rule added
+
+### Phase 4 — Release Verification ✅
+- GitHub Actions CI workflow (`.github/workflows/ci.yml`) — lint + tests + frontend build on push/PR
+- GitHub Actions release workflow (`.github/workflows/release.yml`) — builds installers for Windows, macOS, Linux on tag push
+- ESLint config (`.eslintrc.json`) — lint rules pass with 0 errors, 0 warnings
+- `.gitignore` updated — `dist/`, `node_modules/`, `.env`, IDE folders
+- `npm run build` — succeeds (~16KB JS, ~15KB CSS)
+- `npm test` — 18/18 timer engine tests pass
+- `npm run lint` — passes clean (0 errors, 0 warnings)
+- `cargo build` — succeeds (clean build from scratch verified)
+
+### M6 — Packaging & Release (v0.1.0) — In Progress
+- App icon set and metadata (ICO created)
+- CI/CD workflows configured — ready for tag-based releases
+- Build installers: .msi/.exe, .dmg, .AppImage/.deb — workflow defined, needs tag push
+- Code signing / notarization — planned, not yet implemented
+- Tag v0.1.0 — not yet done (repo not initialized as git)
+
+## Key Decisions (D1–D6)
+- D1: Sleep mid-session → keep counting wall-clock time; notify on wake if ended
+- D2: Quit mid-session → restore if still within end time, else discard
+- D3: Skipped/reset session → does NOT count toward stats
+- D4: Day boundary → local midnight
+- D5: No tray (stock GNOME) → disable close-to-tray, quit normally
+- D6: Multiple instances → no; single-instance lock via TCP port bind (port 47123) — Tauri v2 plugin incompatible with tauri v2 core, used fallback per plan

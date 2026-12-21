@@ -1,0 +1,9 @@
+target/
+/dist
+/node_modules
+src-tauri/target/
+.env
+*.env.local
+.idea/
+.vscode/
+.DS_Store
