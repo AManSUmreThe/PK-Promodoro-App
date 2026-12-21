@@ -1018,3 +1018,147 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   Sprite animations for Pokémon themes (ball timer + walking companion)
+   ========================================================================== */
+
+/* ---------- Shared ---------- */
+:root {
+  --ball-scale: 1;
+  --walker-scale: 0.5;
+}
+
+.ball-timer,
+.walk-lane {
+  display: none;
+}
+
+[data-theme^="pokemon"] .ball-timer {
+  display: grid;
+  place-items: center;
+}
+
+[data-theme^="pokemon"] .walk-lane {
+  display: block;
+}
+
+/* Hide the static companion sprite when the walker is active */
+[data-theme^="pokemon"] #companion-sprite {
+  display: none !important;
+}
+
+/* ---------- Ball timer ---------- */
+.ball {
+  --fw: 132px;
+  --fh: 123px;
+  --step: calc(var(--fw) * var(--ball-scale));
+
+  width: var(--step);
+  height: calc(var(--fh) * var(--ball-scale));
+  background: url("../assets/sprites/ball-shake.png") 0 0 /
+    calc(var(--step) * 5) 100% no-repeat;
+  image-rendering: pixelated;
+}
+
+@keyframes ball-shake {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--step) * -4);
+  }
+}
+
+.ball.is-shaking {
+  animation: ball-shake 0.9s steps(4) 2;
+}
+
+.ball.is-caught {
+  background-position-x: calc(var(--step) * -4);
+}
+
+/* ---------- Walker ---------- */
+[data-theme="pokemon-day"] {
+  --walker-img: url("../assets/sprites/espeon-walk.png");
+  --walker-fh: 164px;
+}
+
+[data-theme="pokemon-night"] {
+  --walker-img: url("../assets/sprites/umbreon-walk.png");
+  --walker-fh: 159px;
+}
+
+.walk-lane {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--walker-fh, 164px) * var(--walker-scale));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.walker {
+  --fw: 132px;
+  --step: calc(var(--fw) * var(--walker-scale));
+  --range: calc(100vw - var(--step));
+
+  width: var(--step);
+  height: calc(var(--walker-fh, 164px) * var(--walker-scale));
+  background-image: var(--walker-img);
+  background-repeat: no-repeat;
+  background-size: calc(var(--step) * 5) 100%;
+  image-rendering: pixelated;
+
+  animation: walk-cycle 0.7s steps(5) infinite, patrol 18s linear infinite;
+}
+
+@keyframes walk-cycle {
+  from {
+    background-position-x: 0;
+  }
+  to {
+    background-position-x: calc(var(--step) * -5);
+  }
+}
+
+@keyframes patrol {
+  0% {
+    transform: translateX(0) scaleX(1);
+  }
+  49.99% {
+    transform: translateX(var(--range)) scaleX(1);
+  }
+  50% {
+    transform: translateX(var(--range)) scaleX(-1);
+  }
+  99.99% {
+    transform: translateX(0) scaleX(-1);
+  }
+  100% {
+    transform: translateX(0) scaleX(1);
+  }
+}
+
+/* Stand still while idle or paused */
+body[data-running="false"] .walker {
+  animation-play-state: paused;
+}
+
+/* Walk faster during breaks */
+body[data-phase="shortBreak"] .walker,
+body[data-phase="longBreak"] .walker {
+  animation-duration: 0.45s, 12s;
+}
+
+/* Accessibility: reduced motion overrides */
+@media (prefers-reduced-motion: reduce) {
+  .walker {
+    animation: none;
+    transform: none;
+  }
+  .ball.is-shaking {
+    animation: none;
+  }
+}

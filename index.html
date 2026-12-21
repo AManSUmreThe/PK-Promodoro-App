@@ -75,6 +75,11 @@
             </svg>
           </div>
 
+          <!-- Ball timer (pixel theme only — replaces the progress ring) -->
+          <div class="ball-timer" aria-hidden="true">
+            <div id="ball" class="ball"></div>
+          </div>
+
           <!-- HP bar (pixel theme only, shown via CSS for pokemon themes) -->
           <div class="hp-bar-wrap" id="hp-bar-wrap">
             <div class="hp-bar-label">TIME</div>
@@ -233,6 +238,11 @@
           </p>
         </div>
       </section>
+    </div>
+
+    <!-- Walking lane along the bottom edge (pixel theme only) -->
+    <div class="walk-lane" aria-hidden="true">
+      <div class="walker"></div>
     </div>
 
     <script type="module" src="/src/ui/app.ts"></script>

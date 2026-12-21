@@ -79,6 +79,14 @@ Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
 - E-001: Battle menu focus indicator (▶ on :focus-visible/:hover)
 - E-002: `prefers-reduced-motion` CSS rule added
 
+### Phase 5 — Pokémon Sprite Animations ✅
+- Sprite strips copied to `src/assets/sprites/` (ball-shake.png, espeon-walk.png, umbreon-walk.png)
+- `src/ui/companion.ts` — `createCompanion()` drives ball shake at 25%/50%/75% of focus session; sparkle frame on break/complete
+- `index.html` — `.ball-timer > #ball.ball` replaces progress ring; `.walk-lane > .walker` walks bottom edge (both hidden outside Pokémon themes)
+- `src/ui/styles.css` — ball-shake keyframes, walk-cycle + patrol keyframes, day→espeon / night→umbreon image mapping, reduced-motion overrides
+- `src/ui/app.ts` — companion wired to engine listener with once-per-second guard; updates `data-phase`/`data-running` on `<body>`
+- `tsc --noEmit` passes; ESLint clean
+
 ### Phase 4 — Release Verification ✅
 - GitHub Actions CI workflow (`.github/workflows/ci.yml`) — lint + tests + frontend build on push/PR
 - GitHub Actions release workflow (`.github/workflows/release.yml`) — builds installers for Windows, macOS, Linux on tag push
@@ -87,7 +95,15 @@ Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
 - `npm run build` — succeeds (~16KB JS, ~15KB CSS)
 - `npm test` — 18/18 timer engine tests pass
 - `npm run lint` — passes clean (0 errors, 0 warnings)
-- `cargo build` — succeeds (clean build from scratch verified)
+- `cargo build` — succeeds with `icon: ["icons/icon.ico"]` in `tauri.conf.json` (B-001 resolved)
+- Vite `outDir: 'dist'` + Tauri `frontendDist: "../../dist"` + `beforeBuildCommand` (N-004 resolved)
+- No duplicate element IDs in `index.html` (N-001 resolved)
+- `set_tray_title` throttled via `lastTrayTitle` guard (N-002 Part A resolved)
+- Timer uses `setInterval(250ms)`, keeps running when window hidden (N-002 Part B resolved)
+- Single-instance lock via TCP port 47123 (M-001 resolved)
+- Close-to-tray via `on_window_event` CloseRequested (M-002 resolved)
+- Tauri v2 tray API (Menu/MenuItem in `tauri::menu`, `on_menu_event`) (C-002 resolved)
+- `prefers-reduced-motion` CSS rules (E-002 resolved)
 
 ### M6 — Packaging & Release (v0.1.0) — In Progress
 - App icon set and metadata (ICO created)

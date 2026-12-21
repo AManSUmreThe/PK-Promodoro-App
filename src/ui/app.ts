@@ -5,9 +5,11 @@ import {
   DEFAULT_SETTINGS,
 } from '../lib/storage';
 import { listen } from '@tauri-apps/api/event';
+import { createCompanion } from './companion';
 import { invoke } from '@tauri-apps/api/core';
 import type { TimerState, SessionType } from '../lib/timer/types';
 import type { AppSettings } from '../lib/storage/types';
+import type { Phase } from './companion';
 import {
   notifySessionEnd,
   playAlert,
@@ -121,6 +123,11 @@ const btnSkipBattle = document.getElementById(
 // ---------- Engine ----------
 
 const engine = new TimerEngine();
+
+// Companion (ball timer + walker) for Pokémon themes
+const ballEl = document.getElementById('ball') as HTMLElement;
+const updateCompanion = createCompanion(ballEl);
+let lastSecond = -1;
 
 let settings: AppSettings = { ...DEFAULT_SETTINGS };
 
@@ -428,6 +435,24 @@ async function updateTrayTitle(state: TimerState): Promise<void> {
 }
 
 engine.addListener((event) => {
+  const state = event.state;
+
+  // Companion (ball + walker) update — at most once per second
+  const seconds = Math.ceil(state.remainingTime);
+  if (seconds !== lastSecond) {
+    lastSecond = seconds;
+
+    const totalDuration = state.sessionType
+      ? sessionDurationSeconds(state.sessionType)
+      : 0;
+    const progress =
+      totalDuration > 0 ? (totalDuration - state.remainingTime) / totalDuration : 0;
+    const phase = (state.sessionType ?? 'idle') as Phase;
+    const running = state.status === 'running';
+
+    updateCompanion(phase, running, progress);
+  }
+
   render(event.state);
 
   // Keep tray tooltip in sync with remaining time (FR-9)
