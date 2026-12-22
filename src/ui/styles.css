@@ -854,16 +854,16 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
-  width: 100%;
-  max-width: 320px;
-  margin-bottom: 24px;
+  width: min(100%, 360px);
+  margin: 16px auto 0;
 }
 
 .battle-menu .btn {
   width: 100%;
-  min-width: unset;
+  margin: 0;
+  box-sizing: border-box;
   border-radius: 0;
-  border: 2px solid var(--color-border);
+  border: 2px solid currentColor;
   background-color: var(--color-surface);
   font-family: var(--font-main);
   font-size: 1rem;
@@ -1066,19 +1066,30 @@ body {
   background: url("../assets/sprites/ball-shake.png") 0 0 /
     calc(var(--step) * 5) 100% no-repeat;
   image-rendering: pixelated;
+  transform-origin: 50% 90%;
 }
 
 @keyframes ball-shake {
-  from {
-    background-position-x: 0;
+  0%,
+  100% {
+    transform: rotate(0);
   }
-  to {
-    background-position-x: calc(var(--step) * -4);
+  15% {
+    transform: rotate(-14deg);
+  }
+  35% {
+    transform: rotate(12deg);
+  }
+  55% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(5deg);
   }
 }
 
 .ball.is-shaking {
-  animation: ball-shake 0.9s steps(4) 2;
+  animation: ball-shake 0.7s ease-in-out 2;
 }
 
 .ball.is-caught {
@@ -1088,12 +1099,12 @@ body {
 /* ---------- Walker ---------- */
 [data-theme="pokemon-day"] {
   --walker-img: url("../assets/sprites/espeon-walk.png");
-  --walker-fh: 164px;
+  --walker-fh: 170px;
 }
 
 [data-theme="pokemon-night"] {
   --walker-img: url("../assets/sprites/umbreon-walk.png");
-  --walker-fh: 159px;
+  --walker-fh: 165px;
 }
 
 .walk-lane {
@@ -1101,24 +1112,27 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(var(--walker-fh, 164px) * var(--walker-scale));
+  height: calc(var(--walker-fh, 170px) * var(--walker-scale));
   overflow: hidden;
   pointer-events: none;
 }
 
 .walker {
-  --fw: 132px;
+  --fw: 144px;
   --step: calc(var(--fw) * var(--walker-scale));
-  --range: calc(100vw - var(--step));
+  --range: 0px;
+  --patrol: 0s;
 
   width: var(--step);
-  height: calc(var(--walker-fh, 164px) * var(--walker-scale));
+  height: calc(var(--walker-fh, 170px) * var(--walker-scale));
   background-image: var(--walker-img);
   background-repeat: no-repeat;
   background-size: calc(var(--step) * 5) 100%;
-  image-rendering: pixelated;
+  image-rendering: auto;
 
-  animation: walk-cycle 0.7s steps(5) infinite, patrol 18s linear infinite;
+  animation:
+    walk-cycle 0.7s steps(5) infinite,
+    patrol var(--patrol, 14s) linear infinite;
 }
 
 @keyframes walk-cycle {

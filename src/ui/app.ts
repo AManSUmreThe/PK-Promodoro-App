@@ -147,9 +147,6 @@ const hpBarFill = document.getElementById(
   'hp-bar-fill'
 ) as HTMLDivElement;
 const battleMenu = document.getElementById('battle-menu') as HTMLElement;
-const btnSettingsMenu = document.getElementById(
-  'btn-settings-battle'
-) as HTMLButtonElement;
 const btnStartPauseBattle = document.getElementById(
   'btn-start-pause-battle'
 ) as HTMLButtonElement;
@@ -700,13 +697,6 @@ btnSkip.addEventListener('click', () => {
   syncLoop();
 });
 
-btnSettingsMenu.addEventListener('click', () => {
-  screenTimer.hidden = true;
-  screenSettings.hidden = false;
-  screenTimer.classList.remove('active');
-  screenSettings.classList.add('active');
-});
-
 btnStartPauseBattle.addEventListener('click', () => {
   const state = engine.getState();
   if (state.status === 'running') {
@@ -942,6 +932,24 @@ async function toggleWidgetMode(): Promise<void> {
     document.documentElement.dataset.widgetMode = 'false';
   }
 }
+
+/**
+ * Sync walker patrol timing so feet don't slide.
+ * Calculates patrol time based on window width so the sprite moves at
+ * a consistent 60 px/s ground speed regardless of window size.
+ */
+function syncWalker(): void {
+  const walker = document.querySelector('.walker') as HTMLElement;
+  if (!walker) return;
+
+  const spriteWidth = 72; // 144px frame × 0.5 scale
+  const range = window.innerWidth - spriteWidth;
+  walker.style.setProperty('--range', `${range}px`);
+  walker.style.setProperty('--patrol', `${range * 2 / 60}s`);
+}
+
+window.addEventListener('resize', syncWalker);
+syncWalker();
 
 // ---------- Visibility Handling ----------
 
