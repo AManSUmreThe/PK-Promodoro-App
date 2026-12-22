@@ -112,14 +112,15 @@ Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
 - Code signing / notarization — planned, not yet implemented
 - Tag v0.1.0 — done and pushed to origin
 
-### v0.2 — Productivity (In Progress)
+### v0.2 — Productivity ✅ (Completed)
 - Task label input per focus session (FR-10) — input field on timer screen, cleared after session logs
 - Session log storage (FR-11) — `loadSessionLog`, `saveSessionLogEntry` in `src/lib/storage/index.ts`
   - SessionLogEntry: id, sessionType, label, durationSeconds, completedSeconds, startedAt, endedAt, date
   - Stored as JSON array under `promodoro-sessions` key in OS app-data dir
 - Daily stats computation (FR-12) — `computeDailyStats`, `computeStreak` in storage layer
 - Daily goal setting (FR-13) — `dailyGoal` in AppSettings (default 4), configurable in settings screen
-- Stats screen — today's stats (focus sessions, minutes, total, goal progress, streak) + recent 7-day history
+- Stats screen — today's stats with goal progress bar, weekly breakdown (last 4 weeks) with bar chart,
+  recent 30-day history with activity sparklines, CSV export
 - Engine: `startedAt` tracked in TimerState, `CompletedSession` emitted on sessionComplete event
 - `npm run build`, `npm test` (18/18), `npm run lint`, `tsc --noEmit` all pass
 
@@ -129,6 +130,10 @@ Stack: Tauri v2 + Svelte/Vanilla TS + TypeScript + Rust
   - Ctrl/Cmd + M keyboard shortcut toggles mini mode
   - `WebviewWindow.setAlwaysOnTop()` pins window above others
   - Reduced motion respected
+- Popup widget mode (FR-15 extended) ✅
+  - Ctrl/Cmd + P keyboard shortcut toggles widget mode (borderless, always-on-top, compact 320×120)
+  - `set_widget_mode`, `get_widget_mode`, `set_window_position` Rust commands
+  - Widget shows only time + state label, hides all controls
 - CSV export (FR-16) ✅
   - "Export CSV" button on stats screen
   - Exports session log with date, type, label, durations, timestamps

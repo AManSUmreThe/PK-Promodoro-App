@@ -1253,6 +1253,85 @@ body[data-phase="longBreak"] .walker {
   font-weight: 700;
 }
 
+/* Activity sparkline bar inside history entries */
+.activity-bar {
+  width: 100%;
+  height: 6px;
+  margin-top: 8px;
+  background-color: var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.activity-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-focus));
+  border-radius: 3px;
+}
+
+/* Goal progress bar */
+.goal-progress {
+  margin: 16px 0 0;
+}
+
+.goal-progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+}
+
+.goal-progress-bar {
+  height: 8px;
+  background-color: var(--color-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.goal-progress-fill {
+  height: 100%;
+  background-color: var(--color-break);
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+/* Weekly bar chart */
+.bar-chart {
+  margin-top: 16px;
+}
+
+.bar-chart-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 0;
+  min-height: 100px;
+}
+
+.bar-chart-bar {
+  width: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.bar-chart-bar-fill {
+  width: 100%;
+  background-color: var(--color-accent);
+  border-radius: 2px;
+}
+
+.bar-chart-bar-label {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  line-height: 1;
+}
+
 /* Session label input styling */
 .session-label-wrap {
   margin-top: 12px;

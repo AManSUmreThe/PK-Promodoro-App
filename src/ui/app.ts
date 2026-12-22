@@ -350,7 +350,7 @@ function render(state: TimerState): void {
 
 /**
  * Render the stats screen with today's stats, streak, weekly breakdown,
- * and recent 30-day history (v0.2).
+ * goal progress bar, weekly bar chart, and recent 30-day history (v0.2).
  */
 async function renderStats(): Promise<void> {
   const entries = await loadSessionLog();
@@ -364,6 +364,17 @@ async function renderStats(): Promise<void> {
   statTotalSessions.textContent = String(daily.totalSessions);
   statDailyGoal.textContent = `${daily.focusSessions}/${settings.dailyGoal}`;
   statStreak.textContent = `${streak} day${streak !== 1 ? 's' : ''}`;
+
+  // Goal progress bar
+  const goalProgressEl = document.getElementById('goal-progress-percent');
+  const goalFillEl = document.getElementById('goal-progress-fill');
+  if (goalProgressEl && goalFillEl) {
+    const pct = settings.dailyGoal > 0
+      ? Math.min(100, Math.round((daily.focusSessions / settings.dailyGoal) * 100))
+      : 0;
+    goalProgressEl.textContent = `${pct}%`;
+    goalFillEl.style.width = `${pct}%`;
+  }
 
   // Weekly breakdown (last 4 weeks)
   const weeklyEl = document.getElementById('weekly-stats');
@@ -402,15 +413,46 @@ async function renderStats(): Promise<void> {
     }
   }
 
+  // Weekly bar chart (visual bars)
+  const weeklyBarChart = document.getElementById('weekly-bar-chart');
+  if (weeklyBarChart) {
+    const recentWeeks = weekly.slice(0, 4);
+    weeklyBarChart.innerHTML = '';
+    if (recentWeeks.length === 0) {
+      weeklyBarChart.innerHTML =
+        '<div style="color:var(--color-text-secondary);font-style:italic;padding:16px;">No sessions yet.</div>';
+    } else {
+      const maxMinutes = Math.max(1, ...recentWeeks.map((w) => w.focusMinutes));
+      for (const week of recentWeeks) {
+        const weekStart = new Date(week.weekStart + 'T00:00:00');
+        const monthDay = weekStart.toISOString().split('T')[0].slice(5); // MM-DD
+        const heightPct = Math.max(10, Math.round((week.focusMinutes / maxMinutes) * 100));
+
+        const barEl = document.createElement('div');
+        barEl.className = 'bar-chart-bar';
+        barEl.innerHTML = `
+          <div class="bar-chart-bar-fill" style="height:${heightPct}%;"></div>
+          <div class="bar-chart-bar-label">${monthDay}</div>
+        `;
+        weeklyBarChart.appendChild(barEl);
+      }
+    }
+  }
+
   // Recent activity: last 30 days with data
   const datesWithEntries = [...new Set(entries.map((e) => e.date))].sort();
   const recentDates = datesWithEntries.slice(-30);
 
   historyList.innerHTML = '';
-  for (const date of recentDates) {
-    const dayStats = computeDailyStats(entries, date);
+  const allDayStats = recentDates.map((date) => computeDailyStats(entries, date));
+  const maxDayMinutes = Math.max(1, ...allDayStats.map((s) => s.focusMinutes));
+
+  for (let i = 0; i < recentDates.length; i++) {
+    const date = recentDates[i];
+    const dayStats = allDayStats[i];
     const dayEntries = entries.filter((e) => e.date === date);
     const focusEntry = dayEntries.find((e) => e.sessionType === 'focus');
+    const heightPct = Math.max(8, Math.round((dayStats.focusMinutes / maxDayMinutes) * 100));
 
     const entryEl = document.createElement('div');
     entryEl.className = 'history-entry';
@@ -427,6 +469,9 @@ async function renderStats(): Promise<void> {
           <span class="history-stat-value">${dayStats.focusMinutes}m</span>
           <span class="history-stat-label">focus</span>
         </div>
+      </div>
+      <div class="activity-bar">
+        <div class="activity-fill" style="height:${heightPct}%;"></div>
       </div>
       ${
         focusEntry?.label
