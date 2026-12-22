@@ -89,6 +89,7 @@ const btnReset = document.getElementById('btn-reset') as HTMLButtonElement;
 const btnSkip = document.getElementById('btn-skip') as HTMLButtonElement;
 const btnSettings = document.getElementById('btn-settings') as HTMLButtonElement;
 const btnStats = document.getElementById('btn-stats') as HTMLButtonElement;
+const btnWidget = document.getElementById('btn-widget') as HTMLButtonElement;
 const btnExportCsv = document.getElementById(
   'btn-export-csv'
 ) as HTMLButtonElement;
@@ -865,7 +866,18 @@ document.addEventListener('keydown', (e: KeyboardEvent) => {
         toggleMiniMode();
       }
       break;
+    case 'p':
+    case 'P':
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        toggleWidgetMode();
+      }
+      break;
   }
+});
+
+btnWidget.addEventListener('click', () => {
+  toggleWidgetMode();
 });
 
 /**
@@ -892,6 +904,42 @@ async function toggleMiniMode(): Promise<void> {
     } catch {
       // Tauri not available in plain browser
     }
+  }
+}
+
+/**
+ * Toggle popup widget mode (v0.3).
+ * Makes the window borderless, always-on-top, and compact so it can float
+ * above other windows like a desktop widget.
+ */
+async function toggleWidgetMode(): Promise<void> {
+  const isWidget = document.documentElement.dataset.widgetMode === 'true';
+  const next = !isWidget;
+
+  try {
+    const win = WebviewWindow.getCurrent();
+    await invoke('set_widget_mode', { window: win, enabled: next });
+  } catch {
+    // Tauri not available in plain browser — CSS-only widget mode
+  }
+
+  if (next) {
+    document.documentElement.dataset.widgetMode = 'true';
+    document.documentElement.dataset.miniMode = 'false';
+    try {
+      const win = WebviewWindow.getCurrent();
+      await win.setFocus();
+      // Position widget near top-right of screen by default
+      await invoke('set_window_position', {
+        window: win,
+        x: 20,
+        y: 20,
+      });
+    } catch {
+      // Best-effort positioning
+    }
+  } else {
+    document.documentElement.dataset.widgetMode = 'false';
   }
 }
 

@@ -99,6 +99,28 @@ fn quit_app(app: tauri::AppHandle) {
     app.exit(0);
 }
 
+#[tauri::command]
+fn set_widget_mode(window: tauri::WebviewWindow, enabled: bool) {
+    let _ = window.set_decorations(!enabled);
+    let _ = window.set_always_on_top(enabled);
+    if enabled {
+        let _ = window.set_size(tauri::LogicalSize::new(320.0, 120.0));
+        let _ = window.set_ignore_cursor_events(false);
+    } else {
+        let _ = window.set_size(tauri::LogicalSize::new(900.0, 700.0));
+    }
+}
+
+#[tauri::command]
+fn get_widget_mode(window: tauri::WebviewWindow) -> bool {
+    window.is_always_on_top().unwrap_or(false)
+}
+
+#[tauri::command]
+fn set_window_position(window: tauri::WebviewWindow, x: f64, y: f64) {
+    let _ = window.set_position(tauri::LogicalPosition::new(x, y));
+}
+
 
 
 fn main() {
@@ -121,7 +143,10 @@ fn main() {
             notify,
             set_tray_title,
             set_close_to_tray,
-            quit_app
+            quit_app,
+            set_widget_mode,
+            get_widget_mode,
+            set_window_position
         ])
         .setup(|app| {
             // Build the system tray menu (FR-9)
