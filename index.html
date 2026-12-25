@@ -7,10 +7,10 @@
     <link rel="stylesheet" href="/src/ui/styles.css" />
   </head>
   <body>
-    <div id="app" role="application" aria-label="Pomodoro timer">
+    <div id="app" role="application" aria-label="Pomodoro timer" class="w-full max-w-screen-lg">
       <!-- ===== Timer Screen ===== -->
       <section id="screen-timer" class="screen active">
-        <div class="timer-card" id="timer-card">
+        <div class="timer-card w-full" id="timer-card">
           <!-- Companion sprite (pixel theme only, shown via CSS for pokemon themes) -->
           <img
             id="companion-sprite"
@@ -105,16 +105,16 @@
           </div>
 
           <!-- Single-row controls (normal themes) -->
-          <div class="controls" id="controls-row">
-            <button class="btn primary" id="btn-start-pause">
+          <div class="controls" id="controls-row" class="w-full sm:w-auto">
+            <button class="btn primary w-full sm:w-auto" id="btn-start-pause">
               Start
               <span class="kbd">Space</span>
             </button>
-            <button class="btn secondary danger" id="btn-reset" disabled>
+            <button class="btn secondary danger w-full sm:w-auto" id="btn-reset" disabled>
               Reset
               <span class="kbd">R</span>
             </button>
-            <button class="btn secondary" id="btn-skip" disabled>
+            <button class="btn secondary w-full sm:w-auto" id="btn-skip" disabled>
               Skip
               <span class="kbd">S</span>
             </button>
@@ -156,9 +156,9 @@
       </section>
 
       <!-- ===== Settings Screen ===== -->
-      <section id="screen-settings" class="screen" hidden>
-        <div class="settings-card">
-          <div class="settings-header">
+      <section id="screen-settings" class="screen hidden">
+        <div class="settings-card w-full">
+          <div class="settings-header w-full">
             <h2>Settings</h2>
             <button class="btn secondary" id="btn-back-to-timer">← Back</button>
           </div>
@@ -268,9 +268,9 @@
       </section>
 
       <!-- ===== Stats Screen ===== -->
-      <section id="screen-stats" class="screen" hidden>
-        <div class="settings-card">
-          <div class="settings-header">
+      <section id="screen-stats" class="screen hidden">
+        <div class="settings-card w-full">
+          <div class="settings-header w-full flex justify-between items-center">
             <h2>Stats</h2>
             <div class="settings-actions">
               <button class="btn secondary" id="btn-export-csv">
@@ -282,52 +282,52 @@
             </div>
           </div>
 
-          <div class="settings-section">
+          <div class="settings-section w-full">
             <h3>Today</h3>
-            <div class="stat-row">
+            <div class="stat-row w-full">
               <span class="stat-label">Focus sessions</span>
               <span class="stat-value" id="stat-focus-sessions">0</span>
             </div>
-            <div class="stat-row">
+            <div class="stat-row w-full">
               <span class="stat-label">Focus minutes</span>
               <span class="stat-value" id="stat-focus-minutes">0</span>
             </div>
-            <div class="stat-row">
+            <div class="stat-row w-full">
               <span class="stat-label">Total sessions</span>
               <span class="stat-value" id="stat-total-sessions">0</span>
             </div>
-            <div class="stat-row">
+            <div class="stat-row w-full">
               <span class="stat-label">Daily goal</span>
               <span class="stat-value" id="stat-daily-goal">0/4</span>
             </div>
-            <div class="goal-progress">
-              <div class="goal-progress-label">
+            <div class="goal-progress w-full">
+              <div class="goal-progress-label w-full">
                 <span>Goal progress</span>
                 <span id="goal-progress-percent">0%</span>
               </div>
-              <div class="goal-progress-bar">
+              <div class="goal-progress-bar w-full">
                 <div class="goal-progress-fill" id="goal-progress-fill"></div>
               </div>
             </div>
-            <div class="stat-row">
+            <div class="stat-row w-full">
               <span class="stat-label">Streak</span>
               <span class="stat-value" id="stat-streak">0 days</span>
             </div>
           </div>
 
-          <div class="settings-section">
+          <div class="settings-section w-full">
             <h3>Weekly breakdown (last 4 weeks)</h3>
-            <div class="history-list" id="weekly-stats">
+            <div class="history-list w-full" id="weekly-stats">
               <!-- Populated by JavaScript -->
             </div>
-            <div class="bar-chart">
+            <div class="bar-chart w-full">
               <div class="bar-chart-bars" id="weekly-bar-chart"></div>
             </div>
           </div>
 
-          <div class="settings-section">
+          <div class="settings-section w-full">
             <h3>Recent activity (last 30 days)</h3>
-            <div class="history-list" id="history-list">
+            <div class="history-list w-full" id="history-list">
               <!-- Populated by JavaScript -->
             </div>
           </div>
